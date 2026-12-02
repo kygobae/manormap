@@ -26,12 +26,13 @@
   src:url(fonts/fraunces-latin-ext-wght-normal.woff2) format("woff2");
   unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 :root{
-  --ink:#18201c; --muted:#5d6963; --line:rgba(24,32,28,.12); --glass:rgba(250,251,250,.84); --solid:#fbfcfb; --hover:rgba(36,91,74,.07);
-  --accent:#245b4a; --on-accent:#fff; --sale:#245b8f; --sale-bg:#eaf1f8; --past:#7a5a2e;
+  --ink:#1f2a22; --muted:#5c6660; --line:rgba(31,42,34,.12); --glass:rgba(250,248,241,.86); --solid:#faf8f1; --hover:rgba(57,81,68,.07);
+  --accent:#395144; --accent-2:#4e6c50; --on-accent:#fff; --wheat:#e5ba73; --on-wheat:#1f2a22;
+  --sale:#245b8f; --sale-bg:#eaf1f8; --past:#e5ba73; --past-ink:#395144;
   --A:#1f7a52; --B:#6aa55b; --C:#d39b2a; --D:#9aa19d; --Q:#b7bdb9; --green:#1f7a52; --amber:#d39b2a; --red:#b5532d;
   --font-ui:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --font-place:"Fraunces",Georgia,"Times New Roman",serif;
-  --r:14px; --shadow:0 8px 30px rgba(24,32,28,.16); --blur:saturate(1.5) blur(16px);
+  --r:14px; --shadow:0 8px 30px rgba(31,42,34,.16); --blur:saturate(1.5) blur(16px);
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -54,7 +55,7 @@ button,input,select{font:inherit;color:inherit}
 .searchwrap{flex:1 1 220px;min-width:0;display:flex;gap:8px}
 input[type=search],select{width:100%;min-width:0;padding:7px 11px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.85)}
 #vv{max-width:190px}
-.seg{display:flex;padding:3px;gap:2px;background:rgba(24,32,28,.06);border-radius:11px}
+.seg{display:flex;padding:3px;gap:2px;background:rgba(31,42,34,.06);border-radius:11px}
 .seg button{border:0;background:none;padding:5px 12px;border-radius:8px;cursor:pointer;font-size:.84rem;color:var(--muted);font-weight:600;white-space:nowrap}
 .seg button.on{background:#fff;color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .lang{display:flex;gap:2px}
@@ -62,7 +63,7 @@ input[type=search],select{width:100%;min-width:0;padding:7px 11px;border:1px sol
 .lang button.on{background:var(--ink);color:#fff}
 
 .infobtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:rgba(255,255,255,.85);border-radius:10px;padding:6px 11px 6px 7px;cursor:pointer;font-size:.84rem;font-weight:600;white-space:nowrap}
-.infobtn>span:first-child{width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;font:700 12px/18px Georgia,serif;text-align:center;font-style:italic}
+.infobtn>span:first-child{width:18px;height:18px;border-radius:50%;background:var(--wheat);color:var(--on-wheat);font:700 12px/18px Georgia,serif;text-align:center;font-style:italic}
 .infobtn:hover{background:#fff}
 
 /* filter strip */
@@ -86,7 +87,7 @@ input[type=search],select{width:100%;min-width:0;padding:7px 11px;border:1px sol
 
 /* about dialog */
 .infodlg{width:min(760px,calc(100% - 24px));max-height:calc(100% - 48px);border:1px solid var(--line);border-radius:18px;padding:26px 30px 20px;background:var(--solid);color:var(--ink);box-shadow:var(--shadow)}
-.infodlg::backdrop{background:rgba(24,32,28,.35);backdrop-filter:blur(2px)}
+.infodlg::backdrop{background:rgba(31,42,34,.35);backdrop-filter:blur(2px)}
 .infodlg .x{position:absolute;right:14px;top:12px;border:0;background:none;font-size:1.5rem;line-height:1;cursor:pointer;color:var(--muted);padding:4px 8px;border-radius:8px}
 .infodlg .x:hover{background:var(--hover)}
 .dlgtitle{font-size:1.5rem;margin:0 0 8px;padding-right:30px}
@@ -125,7 +126,7 @@ details.intro[open] summary::after{content:"–"}
 .gchip .n{font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
 .g{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:7px;color:#fff;font-weight:800;font-size:.8rem}
 .gA{background:var(--A)}.gB{background:var(--B)}.gC{background:var(--C)}.gD{background:var(--D)}.gQ{background:var(--Q)}
-.pill{display:inline-block;min-width:18px;padding:0 6px;border-radius:9px;background:var(--accent);color:#fff;font-size:.7rem;font-weight:700;text-align:center}
+.pill{display:inline-block;min-width:18px;padding:0 6px;border-radius:9px;background:var(--wheat);color:var(--on-wheat);font-size:.7rem;font-weight:700;text-align:center}
 .pill:empty{display:none}
 .fgroup{margin:8px 0}.fh{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin-bottom:3px}
 #statuses label,.kfilter{display:flex;align-items:center;gap:7px;font-size:.84rem;margin:3px 0;cursor:pointer}
@@ -168,7 +169,7 @@ footer a,.sec a{color:var(--accent)}
 .lights .pg{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-weight:800;font-size:.8rem;color:#fff;background:var(--lc)}
 .lights .pg.none{background:#fff;color:#8a928d;border:1.5px dashed #b7bdb9}
 .lights ul.rs{grid-column:2;margin:0;padding:0;list-style:none;display:grid;gap:2px}
-.lights ul.rs li{display:flex;gap:6px;align-items:baseline;font-size:.8rem;color:var(--ink,#1d2a24)}
+.lights ul.rs li{display:flex;gap:6px;align-items:baseline;font-size:.8rem;color:var(--ink)}
 .lights .ic{flex:0 0 1.25em;font-size:.8rem;line-height:1;text-align:center;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 .lights .dot{width:12px;height:12px;border-radius:50%;margin-top:3px;background:var(--lc);box-shadow:0 0 0 2px color-mix(in srgb,var(--lc) 22%,transparent)}
 .lights .dot.none{background:#fff;border:2px dashed #b7bdb9;box-shadow:none}
@@ -183,9 +184,9 @@ footer a,.sec a{color:var(--accent)}
 .chips span.gonechip{border-color:#8a928d;color:#5d6963}
 .btn{display:inline-flex;justify-content:center;align-items:center;gap:6px;border:0;border-radius:10px;padding:8px 12px;cursor:pointer;font-weight:700;font-size:.85rem;text-decoration:none}
 .btn.primary{background:var(--accent);color:var(--on-accent)}
-.btn.ghost{background:rgba(122,90,46,.1);color:var(--past)}
-.btn.ghost:hover{background:rgba(122,90,46,.16)}
-.btn.plain{background:rgba(24,32,28,.06);color:var(--ink)}.btn.plain:hover{background:rgba(24,32,28,.1)}
+.btn.ghost{background:rgba(229,186,115,.28);color:var(--past-ink)}
+.btn.ghost:hover{background:rgba(229,186,115,.42)}
+.btn.plain{background:rgba(31,42,34,.06);color:var(--ink)}.btn.plain:hover{background:rgba(31,42,34,.1)}
 .actions{display:flex;gap:8px;flex-wrap:wrap}.actions .btn{flex:1 1 auto}
 .linkbox{width:100%;font-size:.78rem;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
 #toast{position:fixed;z-index:1200;left:50%;transform:translateX(-50%);bottom:calc(70px + env(safe-area-inset-bottom,0px));padding:8px 14px;font-size:.85rem;font-weight:700}
@@ -193,7 +194,7 @@ footer a,.sec a{color:var(--accent)}
 
 /* map markers */
 .mchip{display:flex;align-items:center;gap:3px;height:26px;padding:0 8px 0 5px;border-radius:13px;background:rgba(255,255,255,.95);
-  border:1.5px solid rgba(24,32,28,.14);box-shadow:0 2px 6px rgba(0,0,0,.2);font:800 12.5px/1 var(--font-ui);color:var(--c);position:relative;white-space:nowrap}
+  border:1.5px solid rgba(31,42,34,.14);box-shadow:0 2px 6px rgba(0,0,0,.2);font:800 12.5px/1 var(--font-ui);color:var(--c);position:relative;white-space:nowrap}
 .hmark{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.92);border:1.5px solid var(--c);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 /* the chip floats above the site with a short stem, so the map's own label on the building stays readable */
 .mchip::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:9px;margin-left:-1px;background:var(--c);border-radius:0 0 1px 1px}
@@ -208,15 +209,15 @@ footer a,.sec a{color:var(--accent)}
 /* then / now */
 .cmp{position:fixed;z-index:940;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px;padding:6px 8px 6px 14px;font-size:.8rem;font-weight:700}
 .cmp .small{font-weight:500}
-.cmp .end{color:var(--past)}
+.cmp .end{color:var(--past-ink)}
 /* the then/now line: a 32 px grab zone around a 3 px line with a knob; drag it anywhere along its height */
 #divider{position:fixed;top:0;bottom:0;width:32px;margin-left:-16px;z-index:400;cursor:ew-resize;touch-action:none;background:transparent}
 #divider::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:3px;margin-left:-1.5px;background:var(--past);box-shadow:0 0 0 1px rgba(255,255,255,.75)}
 #divider .knob{position:absolute;top:50%;left:50%;width:38px;height:38px;margin:-19px;border-radius:50%;background:var(--past);border:2.5px solid #fff;
-  box-shadow:0 3px 10px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;color:#fff;font:700 15px/1 var(--font-ui);letter-spacing:-1px;transition:transform .12s}
+  box-shadow:0 3px 10px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;color:var(--on-wheat);font:700 15px/1 var(--font-ui);letter-spacing:-1px;transition:transform .12s}
 #divider:hover .knob,#divider.drag .knob,#divider:focus-visible .knob{transform:scale(1.12)}
 #divider:focus-visible{outline:none}
-#divider:focus-visible .knob{box-shadow:0 0 0 3px rgba(122,90,46,.45),0 3px 10px rgba(0,0,0,.3)}
+#divider:focus-visible .knob{box-shadow:0 0 0 3px rgba(229,186,115,.6),0 3px 10px rgba(0,0,0,.3)}
 @media (prefers-reduced-motion:reduce){#divider .knob{transition:none}}
 
 /* leaflet chrome in the same style */
