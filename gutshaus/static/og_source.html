@@ -3,19 +3,21 @@
      msedge --headless --window-size=1200,630 --allow-file-access-from-files --screenshot=og.png og_source.html -->
 <html><head><meta charset="utf-8">
 <style>
-@font-face{font-family:"Fraunces";font-weight:400 700;src:url(../fonts/fraunces-latin-wght-normal.woff2) format("woff2")}
-@font-face{font-family:"Fraunces";font-weight:400 700;src:url(../fonts/fraunces-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02AF}
+@font-face{font-family:"Lora";font-weight:400 700;src:url(../fonts/lora-latin-wght-normal.woff2) format("woff2")}
+@font-face{font-family:"Source Sans 3";font-weight:200 900;src:url(../fonts/source-sans-3-latin-wght-normal.woff2) format("woff2")}
+@font-face{font-family:"Source Sans 3";font-weight:200 900;src:url(../fonts/source-sans-3-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02AF}
+@font-face{font-family:"Lora";font-weight:400 700;src:url(../fonts/lora-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02AF}
 html,body{margin:0;width:1200px;height:630px;overflow:hidden}
-body{background:#e8ece6;font-family:"Segoe UI",system-ui,sans-serif;color:#1f2a22;position:relative}
+body{background:#e8ece6;font-family:"Source Sans 3","Segoe UI",system-ui,sans-serif;color:#1f2a22;position:relative}
 svg.map{position:absolute;inset:0}
 .panel{position:absolute;left:64px;top:64px;width:600px;padding:44px 48px;background:rgba(250,251,250,.9);border:1px solid rgba(24,32,28,.12);border-radius:28px;box-shadow:0 18px 60px rgba(24,32,28,.18)}
-h1{margin:0;font:600 84px/1 "Fraunces",Georgia,serif;color:#395144;letter-spacing:-1px}
-.sub{margin:10px 0 0;font:600 30px/1.2 "Fraunces",Georgia,serif;color:#5c6660}
+h1{margin:0;font:600 84px/1 "Lora",Georgia,serif;color:#395144;letter-spacing:-1px}
+.sub{margin:10px 0 0;font:600 30px/1.2 "Lora",Georgia,serif;color:#5c6660}
 .lines{margin:30px 0 0;font-size:25px;line-height:1.5;color:#1f2a22}
 .lines span{color:#5c6660}
 .grades{display:flex;gap:12px;margin-top:30px}
-.g{width:58px;height:58px;border-radius:16px;color:#fff;font:800 32px/58px "Segoe UI",sans-serif;text-align:center}
-.url{position:absolute;right:56px;bottom:44px;font:700 30px/1 "Segoe UI",sans-serif;color:#395144;background:rgba(250,248,241,.94);padding:14px 22px;border-radius:16px}
+.g{width:58px;height:58px;border-radius:16px;color:#fff;font:800 32px/58px "Source Sans 3","Segoe UI",sans-serif;text-align:center}
+.url{position:absolute;right:56px;bottom:44px;font:700 30px/1 "Source Sans 3","Segoe UI",sans-serif;color:#395144;background:rgba(250,248,241,.94);padding:14px 22px;border-radius:16px}
 </style></head><body>
 <svg class="map" viewBox="0 0 1200 630" width="1200" height="630">
   <defs>
@@ -45,7 +47,7 @@ h1{margin:0;font:600 84px/1 "Fraunces",Georgia,serif;color:#395144;letter-spacin
     <rect x="-12" y="52" width="24" height="38" fill="#395144"/>
   </g>
   <!-- grade chips on the map -->
-  <g font-family="Segoe UI" font-weight="800" font-size="22">
+  <g font-family="Source Sans 3" font-weight="800" font-size="22">
     <g transform="translate(1110,450)"><rect x="-38" y="-20" width="76" height="40" rx="20" fill="#fff" stroke="rgba(0,0,0,.15)"/><path d="M-26,10 V-3 L-16,-11 L-6,-3 V10 Z" fill="#1f7a52"/><text x="12" y="8" text-anchor="middle" fill="#1f7a52">A</text></g>
     <g transform="translate(1110,90)"><rect x="-38" y="-20" width="76" height="40" rx="20" fill="#fff" stroke="rgba(0,0,0,.15)"/><path d="M-26,10 V-1 L-21,-8 L-17,-2 L-12,-9 L-8,-2 L-6,10 Z" fill="#d39b2a"/><text x="12" y="8" text-anchor="middle" fill="#d39b2a">C</text></g>
   </g>

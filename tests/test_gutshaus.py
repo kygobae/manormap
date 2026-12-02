@@ -844,7 +844,7 @@ def test_public_map_has_exact_sites_and_outlines_but_no_parcel_numbers(built, mo
     # OpenStreetMap by default (the site is served over https), plus orthophoto and Messtischblatt; no Geoportal TOPO
     assert "tile.openstreetmap.org" in html and "TOPO" not in html
     # the display font is served by the site itself: no requests to Google Fonts (GDPR)
-    assert (pub / "fonts" / "fraunces-latin-ext-wght-normal.woff2").stat().st_size > 10000
+    assert (pub / "fonts" / "lora-latin-ext-wght-normal.woff2").stat().st_size > 10000
     assert "fonts.googleapis" not in html and "fonts.gstatic" not in html
     # Leaflet is served by the site too (no unpkg); its CSS images come along
     assert "unpkg.com" not in html and 'src="vendor/leaflet/leaflet.js"' in html
