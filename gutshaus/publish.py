@@ -170,6 +170,7 @@ def share_page(v: dict, item: dict) -> str:
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{e(config.SITE_NAME)}: Gutshäuser in Polen · Dwory i pałace w Polsce">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/logo.svg" type="image/svg+xml">
 <meta http-equiv="refresh" content="0; url={e(target)}">
 <script>location.replace({json.dumps(target)});</script>
 </head><body style="font-family:system-ui,sans-serif;padding:24px">
@@ -261,7 +262,8 @@ def publish(sites: list[dict], out: Path, reserved: set[str] = frozenset(), kowr
     # script CDNs (GDPR); only the map tiles come from elsewhere
     shutil.copytree(HERE / "fonts", pub / "fonts")
     shutil.copytree(HERE / "vendor", pub / "vendor")
-    shutil.copy(HERE / "static" / "og.png", pub / "og.png")
+    for f in ("og.png", "logo.svg", "favicon.ico", "apple-touch-icon.png"):
+        shutil.copy(HERE / "static" / f, pub / f)
     shutil.copy(HERE / "static" / "pl2180.js", pub / "pl2180.js")
     write_share_pages(vs, pub)
     if sample_pdf and config.SHOP_ENABLED:

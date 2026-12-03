@@ -1098,6 +1098,9 @@ def test_share_pages_give_link_previews(built, monkeypatch):
     assert f"Ocena {item['grade']}" in page and v["v"] in page
     assert f'url=/#{item["id"]}' in page and f'location.replace("/#{item["id"]}")' in page
     assert (pub / "og.png").stat().st_size > 20000
+    for f in ("logo.svg", "favicon.ico", "apple-touch-icon.png"):  # the pin logo as favicon and in the header
+        assert (pub / f).stat().st_size > 500
+    assert 'href="logo.svg"' in html and 'class="logo"' in html and 'href="/logo.svg"' in page
     assert '<meta property="og:image" content="https://example.org/og.png">' in html and "__SITE_URL__" not in html
     assert 'new URL("s/" + id' in html
     cfg = json.loads("\n".join(ln for ln in (built / "site" / "wrangler.jsonc").read_text(encoding="utf-8").splitlines()
