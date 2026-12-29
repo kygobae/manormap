@@ -653,7 +653,7 @@ function drawOfferAreas(){
   if(map.getZoom() < 13) return;
   const b = map.getBounds().pad(.3);
   const siteOf = new Map(shownSites.filter(s => s.ku).map(s => [s.ku, s]));
-  for(const o of D.kowr) if(o.pl && b.contains([o.lat, o.lon])){
+  for(const o of D.kowr) if(o.pl && o.lat != null && b.contains([o.lat, o.lon])){
     const s = siteOf.get(o.id || o.url);               // the offer is this site's plot: its grade colour, the sale's dashes on top
     for(const ring of o.pl){
       if(s) window.L.polygon(ring, {color:COL[sg(s)], weight: s === selected ? 4 : 3, fillColor:COL[sg(s)], fillOpacity: s === selected ? .16 : .08, interactive:false}).addTo(offerAreas);
@@ -663,7 +663,7 @@ function drawOfferAreas(){
 }
 map.on("zoomend moveend", drawOfferAreas);
 for(const o of D.kowr){
-  if(MATCHED.has(o.id || o.url)) continue;
+  if(MATCHED.has(o.id || o.url) || o.lat == null) continue;   // unlocated: only in the popup of its matched sites
   window.L.marker([o.lat,o.lon], {title:o.t, icon: window.L.divIcon({className:"", html:`<div style="background:${o.gone ? "#8a928d" : "#245b8f"};border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25)">${TAG("#fff", "#245b8f", 13)}</div>`, iconSize:[24,24]})})
    .on("click", () => showCard(`<p class="place">${esc(o.t)}</p>${offerHtml(o)}`))
    .addTo(kowrLayer);

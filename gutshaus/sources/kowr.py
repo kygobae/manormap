@@ -507,7 +507,7 @@ def match(sites: list[dict], offers: list[dict], radius_m: float | None = None, 
             if o.get("x") is not None and on_offer(o, oa, sx, sy, radius_m):
                 hit = o
                 break
-            if o.get("x") is None and same_precinct(o, s):
+            if o.get("x") is None and names_a_manor(o) and same_precinct(o, s):
                 hit = o
                 break
         if hit and gone:
@@ -530,6 +530,13 @@ def match(sites: list[dict], offers: list[dict], radius_m: float | None = None, 
                 s["registered"] = s.get("registered") or any(m.get("on") for m in hit["monuments"])
             n += 1
     return n
+
+
+def names_a_manor(offer: dict) -> bool:
+    """An offer that could not be located is matched by its obręb alone, which flags every manor site there: only
+    when its title names a manor, palace, estate ... (not "Kaplica w Ścinawce Średniej"). Untitled offers pass."""
+    t = offer.get("title") or ""
+    return not t or bool(config.ESTATE_PATTERN.search(t) and not config.HARD_EXCLUDE_PATTERN.search(t))
 
 
 def same_precinct(offer: dict, site: dict) -> bool:

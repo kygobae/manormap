@@ -599,6 +599,29 @@ def test_kowr_unlocated_offer_needs_same_gmina_or_powiat():
     assert here["kowr_offer"] and same_powiat["kowr_offer"]
     assert "kowr_offer" not in elsewhere and "kowr_offer" not in no_parcel
 
+
+def test_kowr_unlocated_offer_of_a_chapel_flags_no_manor():
+    """KOWR, 2026: "Kaplica w Ścinawce Średniej" could not be located and flagged all four manor sites of the
+    obręb as for sale; an unlocated offer is matched by obręb only when its title names a manor."""
+    from gutshaus.sources import kowr
+    site = {"x": 0, "y": 0, "precinct": "Ścinawka Średnia", "commune": "Radków", "powiat": "kłodzki"}
+    chapel = {"title": "Kaplica w Ścinawce Średniej", "url": "c", "obreb": "Ścinawka Średnia", "gmina": "Radków",
+              "powiat": "kłodzki"}
+    assert kowr.match([site], [chapel]) == 0 and "kowr_offer" not in site
+    assert kowr.match([site], [{**chapel, "title": "Zespół pałacowo-parkowy w Ścinawce Średniej"}]) == 1
+
+
+def test_unlocated_kowr_offer_is_published_for_its_sites_popup(tmp_path):
+    """A site flagged by an offer without coordinates needs the offer in D.kowr, or its popup says nothing."""
+    import json
+    from gutshaus import publish
+    p = tmp_path / "_kowr.json"
+    p.write_text(json.dumps([{"uid": "kowr:1", "title": "Dwór Wojbórz", "url": "https://x/1.pdf", "lat": None},
+                             {"uid": "kowr:2", "title": "Pałac", "url": "https://x/2.pdf", "lat": 54.0, "lon": 16.0}]),
+                 encoding="utf-8")
+    got = {o["id"]: o for o in publish.offers([], p)}
+    assert set(got) == {"kowr:1", "kowr:2"} and got["kowr:1"]["lat"] is None and got["kowr:1"]["t"] == "Dwór Wojbórz"
+
 # ------------------------------------------------------------ grades + public site
 @pytest.fixture
 def built(tmp_path, monkeypatch):
