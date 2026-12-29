@@ -61,7 +61,16 @@ SALE_CONTEXT = re.compile(r"sprzedaz|zbyci|zbywan|zbyc\b|przetarg|licytac|rokowa
 # a notice on such a page
 NOTICE = re.compile(r"przetarg|zbyci|sprzedaz|wykaz|ogloszen|licytac|rokowan|nieruchomo")
 ATTACHMENT = re.compile(r"\.(pdf|docx)(\?|$)|/(download|attachment|plik|pobierz|zalacznik|file)", re.I)
-RESULT = re.compile(r"informacj\w* o wynik|wynik\w* przetarg|wynikach przetarg|rozstrzygniet|zakonczon\w* przetarg")
+RESULT = re.compile(r"informacj\w* o wynik|wynik\w* przetarg|wynikach przetarg|ro(z)?strzygniet|zakonczon\w* przetarg")
+# ... and near one item of a list of tenders: its outcome, or it was called off
+ITEM_RESULT = re.compile(r"wynik:? (pozytywn|negatywn)|brak wyniku|przetarg\w* odwolan|odwolani\w* przetargu|"
+                         r"uniewaznien\w* przetargu|przedmiotem przetargu byl")
+# a sale of things, not land: firewood, timber, vehicles, scrap ("sprzedaż drewna opałowego ... na działce 392/6")
+_THINGS = r"(drewn|drzew|surowc|pojazd|samochod|autobus|ciagnik|zlom|sprzet|maszyn|mebl|urzadzen|wyposazen)"
+MOVABLES = re.compile(rf"(sprzedaz|zbyci)\w*\W+(\w+\W+){{0,3}}?{_THINGS}|"          # "sprzedaż drewna opałowego"
+                      rf"\b{_THINGS}\w*\W+(\w+\W+){{0,2}}?(na sprzedaz|do sprzedazy|do zbycia)")   # "drewno przeznaczone na sprzedaż"
+# public procurement (works, services, supplies): never a sale. RI.272.x is the procurement file number in offices.
+PROCUREMENT = re.compile(r"zamowien|odpad|\b272\.\d|\buslug|dostaw[ay]\b|robot\w* budowl|wykonawc")
 MANOR = re.compile(r"\b(palac\w*|dwor|dworu|dworek|dworku|dworkiem|zespol\w* (palac|dwor|parkow)\w*|"
                    r"park\w* (dworsk|palacow|podworsk)\w*|oficyn\w*|zamek|zamku)\b")
 MONTHS = {"stycznia": 1, "lutego": 2, "marca": 3, "kwietnia": 4, "maja": 5, "czerwca": 6, "lipca": 7, "sierpnia": 8,
@@ -354,12 +363,13 @@ def match_text(text: str, site: dict) -> str:
     return match_detail(text, site)[0]
 
 
-def match_detail(text: str, site: dict) -> tuple[str, str]:
-    """(match_text's answer, the text just before the parcel number: is it a list of properties ("wykaz")?)."""
+def match_detail(text: str, site: dict) -> tuple[str, str, str]:
+    """(match_text's answer, the SALE_BEFORE characters before the parcel number: is it a list of properties
+    ("wykaz")?, and the NEAR characters after it: with those before, is it a past or called-off tender?)."""
     t = re.sub(r"\s+", " ", fold(text))
     places = [_place_re(p) for p in {_place(site.get("precinct")), _place(site.get("village"))} if len(p) >= 3]
     if not any(r.search(t) for r in places):
-        return "", ""
+        return "", "", ""
     no = fold(site.get("parcel_no") or "")
     hits = [m for m in (_parcel_pattern(no).finditer(t) if no else ())
             if any(r.search(t[max(0, m.start() - NEAR):m.end() + NEAR]) for r in places)]
@@ -369,8 +379,9 @@ def match_detail(text: str, site: dict) -> tuple[str, str]:
         spots = [t[max(0, m.start() - SALE_BEFORE):m.end() + 80] for m in hits] + \
                 [t[max(0, m.start() - 200):m.end()] for r in places for m in r.finditer(t)]
         if any(_sale(s) for s in spots):
-            return "parcel", t[max(0, hits[0].start() - SALE_BEFORE):hits[0].start()]
-    return ("village" if MANOR.search(t) else ""), ""
+            m = hits[0]
+            return "parcel", t[max(0, m.start() - SALE_BEFORE):m.start()], t[m.end():m.end() + NEAR]
+    return ("village" if MANOR.search(t) else ""), "", ""
 
 
 GENERIC_TITLE = re.compile(r"biuletyn informacji|^bip\b|strona glowna|^urzad |^starostwo |^ogloszenia$")
@@ -386,7 +397,10 @@ def notice_title(title: str, link_text: str, text: str) -> str:
 
 
 def _sale(window: str) -> bool:
-    """The window speaks of a sale: the last sale word comes after the last lease word (or there is none)."""
+    """The window speaks of a sale of land: the last sale word comes after the last lease word (or there is none),
+    and nothing in it is a sale of firewood, vehicles and the like."""
+    if MOVABLES.search(window):
+        return False
     sales = [m.start() for m in SALE_CONTEXT.finditer(window)]
     leases = [m.start() for m in LEASE.finditer(window)]
     return bool(sales) and (not leases or max(sales) > max(leases))
@@ -458,16 +472,19 @@ def check(fetch, known: dict[str, dict], offices_: dict[str, dict], sites: list[
             head = fold(f"{title} {link_text}")
             if LEASE.search(head) and not SALE.search(head):     # a lease, not a sale
                 continue
+            if PROCUREMENT.search(head):                          # works, services, waste collection
+                continue
             for s in mine:
-                how, before = match_detail(text, s)
+                how, before, after = match_detail(text, s)
                 if how:
                     # a list of properties to be sold (wykaz) comes weeks before the tender: no date yet, and the
                     # dates on such a page belong to other items
                     listed = how == "parcel" and re.search(r"wykaz", before)
+                    past = bool(RESULT.search(fold(f"{title} {link_text} {text[:600]}")) or ITEM_RESULT.search(f"{before} {after}"))
                     out.append({"id": "tender-" + hashlib.sha1(f"{url}|{s['uid']}".encode()).hexdigest()[:10],
                                 "office": k, "site": dossier_id(s["uid"]), "uid": s["uid"], "url": url,
                                 "title": notice_title(title, link_text, text), "match": how,
-                                "result": bool(RESULT.search(fold(f"{title} {link_text} {text[:600]}"))),
+                                "result": past,
                                 "date": "" if listed else tender_date(text, today),
                                 "price_pln": None if listed else asking_price(text), "seen": today.isoformat()})
         return out, read

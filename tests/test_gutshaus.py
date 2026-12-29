@@ -1624,12 +1624,55 @@ def test_tender_notice_with_sale_wording_far_from_the_parcel():
     assert tenders.asking_price("cena wywoławcza nieruchomości: 750 000 zł") == 750000
 
 
+def test_tender_sale_of_things_on_a_parcel_is_no_sale():
+    """Miączyn, 2026: firewood lying on the manor's parcel is sold, not the parcel."""
+    from gutshaus.sources import tenders
+    text = ("Ogłoszenie. Wójt Gminy Miączyn ogłasza pierwszy ustny przetarg nieograniczony na sprzedaż drewna "
+            "opałowego (S4, M2) znajdującego się na działce nr 392/6 w miejscowości Świdniki")
+    assert tenders.match_text(text, {"parcel_no": "392/6", "precinct": "Świdniki"}) == ""
+    assert tenders.match_text("2. Drewno przeznaczone na sprzedaż można oglądać na działce nr 392/6 w Świdnikach",
+                              {"parcel_no": "392/6", "precinct": "Świdniki"}) == ""
+    assert tenders.match_text(text.replace("drewna opałowego (S4, M2) znajdującego się na działce",
+                                           "nieruchomości: działka"),
+                              {"parcel_no": "392/6", "precinct": "Świdniki"}) == "parcel"
+
+
+@pytest.mark.parametrize("text, past", [
+    # lists of tenders (Witnica, Strzelce Krajeńskie, Łęczna, 2026): the item's outcome or its cancellation
+    ("lp: 5 data przetargu 2026-09-21 dotyczy sprzedaży na własność nieruchomości zabudowanej kompleksem pałacowym "
+     "położonej w Dąbroszynie oznaczonej numerem ewidencyjnym 206/2 cena wywoławcza 1.900.000,00 wynik pozytywny", True),
+    ("lp: 4 data przetargu 2026-09-30 dotyczy przetarg odwołany - Burmistrz ogłasza I nieograniczony pisemny przetarg "
+     "na sprzedaż nieruchomości położonej w Dąbroszynie oznaczonej działką nr 206/2", True),
+    ("2. Przedmiotem przetargu była nieruchomość gruntowa zabudowana zespołem pałacowym położona w miejscowości "
+     "Dąbroszyn, oznaczona jako działka nr 206/2", True),
+    ("Przetarg ustny nieograniczony na sprzedaż nieruchomości położonej w Dąbroszynie, działka nr 206/2, "
+     "odbędzie się 11 stycznia 2027 r.", False),
+])
+def test_tender_past_items_on_a_list(text, past):
+    from gutshaus.sources import tenders
+    how, before, after = tenders.match_detail(text, {"parcel_no": "206/2", "precinct": "Dąbroszyn"})
+    assert how == "parcel"
+    assert bool(tenders.ITEM_RESULT.search(f"{before} {after}")) == past
+
+
+@pytest.mark.parametrize("head, procurement", [
+    ("RI.272.50.2025 Zagospodarowanie odpadów komunalnych z nieruchomości zamieszkałych", True),
+    ("Odbiór i transport odpadów komunalnych pochodzących z nieruchomości", True),
+    ("Ogłoszenie o zamówieniu: roboty budowlane w parku dworskim", True),
+    ("Przetarg ustny nieograniczony na sprzedaż nieruchomości zabudowanej pałacem", False),
+    ("Wykaz nieruchomości przeznaczonych do sprzedaży", False),
+])
+def test_tender_procurement_is_no_sale(head, procurement):
+    from gutshaus.sources import tenders
+    assert bool(tenders.PROCUREMENT.search(tenders.fold(head))) == procurement
+
+
 def test_tender_list_and_title():
     from gutshaus.sources import tenders
     text = ("2026-10-06 przetarg, który odbył się w dniu 29.09.2026 roku ... Zarząd Powiatu podaje do publicznej "
             "wiadomości wykaz nieruchomości przeznaczonych do sprzedaży w drodze przetargu ustnego (działki 431/14, "
             "431/23 obręb Renice)")
-    how, before = tenders.match_detail(text, {"parcel_no": "431/23", "precinct": "Renice"})
+    how, before, _ = tenders.match_detail(text, {"parcel_no": "431/23", "precinct": "Renice"})
     assert how == "parcel" and "wykaz" in before
     assert tenders.notice_title("Biuletyn Informacji Publicznej", "", "Ogłoszenie. Przetarg ustny nieograniczony na "
                                 "sprzedaż nieruchomości zabudowanej pałacem. Termin") == \
