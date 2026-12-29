@@ -1630,6 +1630,8 @@ def test_tender_sale_of_things_on_a_parcel_is_no_sale():
     text = ("Ogłoszenie. Wójt Gminy Miączyn ogłasza pierwszy ustny przetarg nieograniczony na sprzedaż drewna "
             "opałowego (S4, M2) znajdującego się na działce nr 392/6 w miejscowości Świdniki")
     assert tenders.match_text(text, {"parcel_no": "392/6", "precinct": "Świdniki"}) == ""
+    assert tenders.match_text("2. Drewno przeznaczone na sprzedaż można oglądać na działce nr 392/6 w Świdnikach",
+                              {"parcel_no": "392/6", "precinct": "Świdniki"}) == ""
     assert tenders.match_text(text.replace("drewna opałowego (S4, M2) znajdującego się na działce",
                                            "nieruchomości: działka"),
                               {"parcel_no": "392/6", "precinct": "Świdniki"}) == "parcel"

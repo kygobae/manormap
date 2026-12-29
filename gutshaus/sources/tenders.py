@@ -66,8 +66,9 @@ RESULT = re.compile(r"informacj\w* o wynik|wynik\w* przetarg|wynikach przetarg|r
 ITEM_RESULT = re.compile(r"wynik:? (pozytywn|negatywn)|brak wyniku|przetarg\w* odwolan|odwolani\w* przetargu|"
                          r"uniewaznien\w* przetargu|przedmiotem przetargu byl")
 # a sale of things, not land: firewood, timber, vehicles, scrap ("sprzedaż drewna opałowego ... na działce 392/6")
-MOVABLES = re.compile(r"(sprzedaz|zbyci)\w*\W+(\w+\W+){0,3}?(drewn|drzew|surowc|pojazd|samochod|autobus|ciagnik|"
-                      r"zlom|sprzet|maszyn|mebl|urzadzen|wyposazen)")
+_THINGS = r"(drewn|drzew|surowc|pojazd|samochod|autobus|ciagnik|zlom|sprzet|maszyn|mebl|urzadzen|wyposazen)"
+MOVABLES = re.compile(rf"(sprzedaz|zbyci)\w*\W+(\w+\W+){{0,3}}?{_THINGS}|"          # "sprzedaż drewna opałowego"
+                      rf"\b{_THINGS}\w*\W+(\w+\W+){{0,2}}?(na sprzedaz|do sprzedazy|do zbycia)")   # "drewno przeznaczone na sprzedaż"
 # public procurement (works, services, supplies): never a sale. RI.272.x is the procurement file number in offices.
 PROCUREMENT = re.compile(r"zamowien|odpad|\b272\.\d|\buslug|dostaw[ay]\b|robot\w* budowl|wykonawc")
 MANOR = re.compile(r"\b(palac\w*|dwor|dworu|dworek|dworku|dworkiem|zespol\w* (palac|dwor|parkow)\w*|"
