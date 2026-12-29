@@ -207,7 +207,7 @@ def offers(sites: list[dict], kowr_json: Path | None) -> list[dict]:
              "pl": [[[lat, lon] for lon, lat in ring] for ring in o.get("parcels_ll") or []],
              "pn": len(o.get("parcels") or []) or o.get("parcels_found"), "pf": o.get("parcels_found"),
              "pha": o.get("parcels_ha"), "gone": o.get("gone")}
-            for o in raw if o.get("lat") is not None]
+            for o in raw]                     # unlocated too: a site matched by its obręb shows the offer in its popup
 
 
 def publish(sites: list[dict], out: Path, reserved: set[str] = frozenset(), kowr_json: Path | None = None,
@@ -225,7 +225,9 @@ def publish(sites: list[dict], out: Path, reserved: set[str] = frozenset(), kowr
     from .sales import offers as sale_offers
     shown = {i["id"] for v in vs for i in v["sites"]}  # a sale on a reserved site stays private
     sales = [e for e in sales or [] if not e.get("_site") or dossier_id(e["_site"]) in shown]
-    data = {"villages": vs, "kowr": offers(sites, kowr_json) + sale_offers(sales, sites),
+    used = {i.get(k) for v in vs for i in v["sites"] for k in ("ku", "kg")}
+    kowr_offers = [o for o in offers(sites, kowr_json) if o["lat"] is not None or o["id"] in used]  # unlocated: for a popup
+    data = {"villages": vs, "kowr": kowr_offers + sale_offers(sales, sites),
             "cfg": {"name": config.SITE_NAME, "url": config.SITE_URL, "price": config.DOSSIER_PRICE,
                     "checkout": config.CHECKOUT_URL, "email": config.CONTACT_EMAIL,
                     "status_de": STATUS_DE, "sample": bool(sample_pdf) and config.SHOP_ENABLED,
